@@ -23,13 +23,11 @@ func NewBoardCommand(tr repository.TaskRepository) *cobra.Command {
 				return fmt.Errorf("failed to list tasks: %w", err)
 			}
 
-			pt.PrintTaskBoard(
+			return pt.PrintTaskBoard(
 				tasks.FilterByStatus(entity.TaskStatusTodo),
 				tasks.FilterByStatus(entity.TaskStatusDoing),
 				tasks.FilterByStatus(entity.TaskStatusDone),
 			)
-
-			return nil
 		},
 	}
 

@@ -74,9 +74,7 @@ func NewNewCommand(tr repository.TaskRepository) *cobra.Command {
 				return fmt.Errorf("failed to create task: %w", err)
 			}
 
-			pt.PrintTask(t, "Task created ✅")
-
-			return nil
+			return pt.PrintTask(t, "Task created ✅")
 		},
 	}
 

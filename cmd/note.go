@@ -29,9 +29,7 @@ func NewNoteCommand(tr repository.TaskRepository) *cobra.Command {
 				return fmt.Errorf("failed to add note(s): %w", err)
 			}
 
-			pt.PrintTask(task, "Note(s) added ✅")
-
-			return nil
+			return pt.PrintTask(task, "Note(s) added ✅")
 		},
 	}
 }

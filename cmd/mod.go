@@ -99,9 +99,7 @@ func NewModCommand(tr repository.TaskRepository) *cobra.Command {
 				return err
 			}
 
-			pt.PrintTask(task, "Task modified ✅")
-
-			return nil
+			return pt.PrintTask(task, "Task modified ✅")
 		},
 	}
 

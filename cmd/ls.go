@@ -85,7 +85,7 @@ func NewLsCommand(tr repository.TaskRepository) *cobra.Command {
 			case printer.OutputFormatJSON:
 				pt.PrintTaskListJSON(tasks)
 			case printer.OutputFormatTable:
-				pt.PrintTaskList(tasks)
+				return pt.PrintTaskList(tasks)
 			default:
 				return fmt.Errorf("invalid output format: %s, valid values are [table, json]", format)
 			}
