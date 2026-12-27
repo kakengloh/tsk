@@ -1,14 +1,16 @@
 package cmd
 
 import (
+	"errors"
 	"fmt"
 	"strconv"
 	"time"
 
+	"github.com/spf13/cobra"
+
 	"github.com/kakengloh/tsk/entity"
 	"github.com/kakengloh/tsk/repository"
 	"github.com/kakengloh/tsk/util/printer"
-	"github.com/spf13/cobra"
 )
 
 func NewModCommand(tr repository.TaskRepository) *cobra.Command {
@@ -89,7 +91,7 @@ func NewModCommand(tr repository.TaskRepository) *cobra.Command {
 			})
 
 			if err != nil {
-				if err == repository.ErrTaskNotFound {
+				if errors.Is(err, repository.ErrTaskNotFound) {
 					fmt.Println("Task not found")
 					return nil
 				}

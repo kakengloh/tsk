@@ -9,10 +9,11 @@ import (
 	"time"
 
 	"github.com/fatih/color"
-	"github.com/kakengloh/tsk/entity"
-	"github.com/kakengloh/tsk/util"
 	"github.com/olekukonko/tablewriter"
 	"github.com/xeonx/timeago"
+
+	"github.com/kakengloh/tsk/entity"
+	"github.com/kakengloh/tsk/util"
 )
 
 type Printer struct {
@@ -92,9 +93,9 @@ func (p *Printer) PrintTask(task entity.Task, caption string) {
 
 	table.Append([]string{strconv.Itoa(task.ID), task.Title, status, priority, created, due, notes})
 
-	fmt.Fprintln(p.Stdout)
+	_, _ = fmt.Fprintln(p.Stdout)
 	table.Render()
-	fmt.Fprintln(p.Stdout)
+	_, _ = fmt.Fprintln(p.Stdout)
 }
 
 func (p *Printer) PrintTaskList(tasks []entity.Task) {
@@ -158,9 +159,9 @@ func (p *Printer) PrintTaskList(tasks []entity.Task) {
 		table.Append([]string{strconv.Itoa(t.ID), t.Title, status, priority, created, due, notes})
 	}
 
-	fmt.Fprintln(p.Stdout)
+	_, _ = fmt.Fprintln(p.Stdout)
 	table.Render()
-	fmt.Fprintln(p.Stdout)
+	_, _ = fmt.Fprintln(p.Stdout)
 }
 
 func (p *Printer) PrintTaskListJSON(tasks []entity.Task) {
@@ -189,7 +190,7 @@ func (p *Printer) PrintTaskListJSON(tasks []entity.Task) {
 		fmt.Println("JSON marshal error")
 		return
 	}
-	fmt.Fprintln(p.Stdout, string(b))
+	_, _ = fmt.Fprintln(p.Stdout, string(b))
 }
 
 func (p *Printer) PrintTaskBoard(todo, doing, done entity.TaskList) {
@@ -222,7 +223,7 @@ func (p *Printer) PrintTaskBoard(todo, doing, done entity.TaskList) {
 
 	table.Append(row)
 
-	fmt.Fprintln(p.Stdout)
+	_, _ = fmt.Fprintln(p.Stdout)
 	table.Render()
 
 	// Print summary
@@ -230,12 +231,12 @@ func (p *Printer) PrintTaskBoard(todo, doing, done entity.TaskList) {
 	summary += color.HiBlueString(fmt.Sprintf("%d todo / ", len(todo)))
 	summary += color.HiYellowString(fmt.Sprintf("%d doing / ", len(doing)))
 	summary += color.HiGreenString(fmt.Sprintf("%d done", len(done)))
-	fmt.Fprintln(p.Stdout, summary)
-	fmt.Fprintln(p.Stdout)
+	_, _ = fmt.Fprintln(p.Stdout, summary)
+	_, _ = fmt.Fprintln(p.Stdout)
 }
 
 func (p *Printer) PrintStatusUpdate(title string, from, to entity.TaskStatus, padding int) {
-	fmt.Fprintf(p.Stdout, "\n%-*s: %s -> %s\n\n", padding, title, ColoredStatus(from), ColoredStatus(to))
+	_, _ = fmt.Fprintf(p.Stdout, "\n%-*s: %s -> %s\n\n", padding, title, ColoredStatus(from), ColoredStatus(to))
 }
 
 func ColoredStatus(status entity.TaskStatus) string {

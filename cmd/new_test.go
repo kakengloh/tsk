@@ -5,11 +5,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/golang/mock/gomock"
+	"github.com/stretchr/testify/assert"
+	"go.uber.org/mock/gomock"
+
 	"github.com/kakengloh/tsk/cmd"
 	"github.com/kakengloh/tsk/entity"
 	"github.com/kakengloh/tsk/mock"
-	"github.com/stretchr/testify/assert"
 )
 
 func Test_NewCommand(t *testing.T) {
@@ -42,7 +43,8 @@ func Test_NewCommand(t *testing.T) {
 }
 
 func Test_NewCommandWithOptions(t *testing.T) {
-	due, _ := time.ParseInLocation("2006-01-02 15:04", "2023-01-01 12:00", time.Local)
+	due := time.Date(time.Now().Year()+1, time.January, 3, 12, 0, 0, 0, time.Local)
+	dueText := due.Format("2006-01-02 15:04")
 	task := entity.Task{
 		Title:    "make coffee",
 		Priority: entity.TaskPriorityMedium,
@@ -67,7 +69,7 @@ func Test_NewCommandWithOptions(t *testing.T) {
 		"-p=medium",
 		"-s=doing",
 		"-n=long black",
-		"-d=2023-01-01 12:00",
+		"-d=" + dueText,
 	})
 
 	err := newCmd.Execute()
@@ -77,5 +79,5 @@ func Test_NewCommandWithOptions(t *testing.T) {
 	assert.Contains(t, buf.String(), "make coffee")
 	assert.Contains(t, buf.String(), "Medium")
 	assert.Contains(t, buf.String(), "Doing")
-	assert.Contains(t, buf.String(), "2023-01-01 12:00")
+	assert.Contains(t, buf.String(), dueText)
 }

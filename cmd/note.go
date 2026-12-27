@@ -4,9 +4,10 @@ import (
 	"fmt"
 	"strconv"
 
+	"github.com/spf13/cobra"
+
 	"github.com/kakengloh/tsk/repository"
 	"github.com/kakengloh/tsk/util/printer"
-	"github.com/spf13/cobra"
 )
 
 func NewNoteCommand(tr repository.TaskRepository) *cobra.Command {

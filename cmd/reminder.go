@@ -3,11 +3,12 @@ package cmd
 import (
 	"fmt"
 
+	"github.com/spf13/cobra"
+
 	"github.com/kakengloh/tsk/entity"
 	"github.com/kakengloh/tsk/repository"
 	"github.com/kakengloh/tsk/services/reminder"
 	"github.com/kakengloh/tsk/util"
-	"github.com/spf13/cobra"
 )
 
 func NewReminderCommand(cr repository.ConfigRepository) *cobra.Command {
@@ -31,7 +32,7 @@ func newStartCommand() *cobra.Command {
 		Use:   "start",
 		Short: "Start reminder",
 		RunE: func(cmd *cobra.Command, args []string) error {
-			err := reminder.Start()
+			err := reminder.Start(cmd.Context())
 			if err != nil {
 				return fmt.Errorf("failed to start reminder: %w", err)
 			}
@@ -50,7 +51,7 @@ func newStopCommand() *cobra.Command {
 		Use:   "stop",
 		Short: "Stop reminder",
 		RunE: func(cmd *cobra.Command, args []string) error {
-			err := reminder.Stop()
+			err := reminder.Stop(cmd.Context())
 			if err != nil {
 				return fmt.Errorf("failed to stop reminder: %w", err)
 			}

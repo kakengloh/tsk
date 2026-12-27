@@ -3,14 +3,16 @@ package repository
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 	"sync"
 	"time"
 
+	"go.etcd.io/bbolt"
+
 	"github.com/kakengloh/tsk/entity"
 	"github.com/kakengloh/tsk/util"
-	"go.etcd.io/bbolt"
 )
 
 type BoltTaskRepository struct {
@@ -55,9 +57,7 @@ func (tr *BoltTaskRepository) CreateTask(title string, priority entity.TaskPrior
 			return err
 		}
 
-		b.Put(util.Itob(t.ID), buf)
-
-		return nil
+		return b.Put(util.Itob(t.ID), buf)
 	})
 
 	if err != nil {
@@ -330,7 +330,7 @@ func (tr *BoltTaskRepository) DeleteTask(ids ...int) error {
 
 	var err error
 	if len(errMessages) > 0 {
-		err = fmt.Errorf(strings.Join(errMessages, "\n"))
+		err = errors.New(strings.Join(errMessages, "\n"))
 	}
 
 	return err
