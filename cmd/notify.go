@@ -2,14 +2,15 @@ package cmd
 
 import (
 	"fmt"
+	"slices"
 	"time"
 
 	"github.com/gen2brain/beeep"
-	"github.com/kakengloh/tsk/entity"
-	"github.com/kakengloh/tsk/repository"
 	"github.com/spf13/cobra"
 	"github.com/xeonx/timeago"
-	"golang.org/x/exp/slices"
+
+	"github.com/kakengloh/tsk/entity"
+	"github.com/kakengloh/tsk/repository"
 )
 
 func NewNotifyCommand(cr repository.ConfigRepository, tr repository.TaskRepository) *cobra.Command {
@@ -48,7 +49,9 @@ func NewNotifyCommand(cr repository.ConfigRepository, tr repository.TaskReposito
 					continue
 				}
 				msg := timeago.English.Format(t.Due)
-				beeep.Alert(t.Title, msg, "")
+				if err := beeep.Alert(t.Title, msg, ""); err != nil {
+					return fmt.Errorf("notify task %d: %w", t.ID, err)
+				}
 				cmd.Printf("Notified: %s\n", fmt.Sprintf("%s %s", t.Title, msg))
 			}
 

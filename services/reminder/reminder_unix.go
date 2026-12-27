@@ -4,11 +4,13 @@
 package reminder
 
 import (
+	"context"
+
 	"fmt"
 	"os/exec"
 )
 
-func Start() error {
+func Start(ctx context.Context) error {
 	// Find tsk executable
 	binPath, err := exec.LookPath("tsk")
 	if err != nil {
@@ -17,7 +19,7 @@ func Start() error {
 
 	// Add crontab entry
 	line := fmt.Sprintf(`(crontab -l; echo "* * * * * %s notify") | sort | uniq | crontab -`, binPath)
-	err = exec.Command("bash", "-c", line).Run()
+	err = exec.CommandContext(ctx, "bash", "-c", line).Run()
 	if err != nil {
 		return fmt.Errorf("failed to add crontab entry: %w", err)
 	}
@@ -25,7 +27,7 @@ func Start() error {
 	return nil
 }
 
-func Stop() error {
+func Stop(ctx context.Context) error {
 	// Find tsk executable
 	binPath, err := exec.LookPath("tsk")
 	if err != nil {
@@ -34,7 +36,7 @@ func Stop() error {
 
 	// Remove crontab entry
 	line := fmt.Sprintf(`(crontab -l; echo "* * * * * %s notify") | grep -v %s |  sort | uniq | crontab -`, binPath, binPath)
-	err = exec.Command("bash", "-c", line).Run()
+	err = exec.CommandContext(ctx, "bash", "-c", line).Run()
 	if err != nil {
 		return fmt.Errorf("failed to remove crontab entry: %w", err)
 	}

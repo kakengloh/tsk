@@ -3,12 +3,15 @@
 
 package reminder
 
-import "errors"
+import (
+	"context"
+	"errors"
+)
 
-func Start() error {
+func Start(ctx context.Context) error {
 	return errors.New("reminder is not supported on this OS yet")
 }
 
-func Stop() error {
+func Stop(ctx context.Context) error {
 	return errors.New("reminder is not supported on this OS yet")
 }

@@ -4,8 +4,9 @@ import (
 	"fmt"
 	"strconv"
 
-	"github.com/kakengloh/tsk/repository"
 	"github.com/spf13/cobra"
+
+	"github.com/kakengloh/tsk/repository"
 )
 
 func NewRmCommand(tr repository.TaskRepository) *cobra.Command {

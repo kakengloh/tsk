@@ -4,9 +4,10 @@ import (
 	"fmt"
 	"strconv"
 
+	"github.com/spf13/cobra"
+
 	"github.com/kakengloh/tsk/repository"
 	"github.com/kakengloh/tsk/util/printer"
-	"github.com/spf13/cobra"
 )
 
 func NewNoteCommand(tr repository.TaskRepository) *cobra.Command {
@@ -28,9 +29,7 @@ func NewNoteCommand(tr repository.TaskRepository) *cobra.Command {
 				return fmt.Errorf("failed to add note(s): %w", err)
 			}
 
-			pt.PrintTask(task, "Note(s) added ✅")
-
-			return nil
+			return pt.PrintTask(task, "Note(s) added ✅")
 		},
 	}
 }

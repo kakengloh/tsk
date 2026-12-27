@@ -14,7 +14,11 @@ func main() {
 	if err != nil {
 		log.Fatalf("failed to connect to BoltDB: %s", err)
 	}
-	defer driver.CloseBolt()
+	defer func() {
+		if err := db.Close(); err != nil {
+			log.Printf("close database: %v", err)
+		}
+	}()
 
 	// Config repository
 	cr, err := repository.NewBoltConfigRepository(db)

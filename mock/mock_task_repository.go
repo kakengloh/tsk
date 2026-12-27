@@ -8,7 +8,7 @@ import (
 	reflect "reflect"
 	time "time"
 
-	gomock "github.com/golang/mock/gomock"
+	gomock "go.uber.org/mock/gomock"
 	entity "github.com/kakengloh/tsk/entity"
 	repository "github.com/kakengloh/tsk/repository"
 )

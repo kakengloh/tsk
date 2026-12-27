@@ -3,8 +3,9 @@ package cmd
 import (
 	"log"
 
-	"github.com/kakengloh/tsk/repository"
 	"github.com/spf13/cobra"
+
+	"github.com/kakengloh/tsk/repository"
 )
 
 var rootCmd *cobra.Command

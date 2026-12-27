@@ -5,8 +5,9 @@ import (
 	"errors"
 	"time"
 
-	"github.com/kakengloh/tsk/entity"
 	"go.etcd.io/bbolt"
+
+	"github.com/kakengloh/tsk/entity"
 )
 
 type BoltConfigRepository struct {
@@ -72,9 +73,7 @@ func (cr *BoltConfigRepository) SetReminder(data entity.ReminderConfig) error {
 			return err
 		}
 
-		b.Put([]byte("reminder"), buf)
-
-		return err
+		return b.Put([]byte("reminder"), buf)
 	})
 
 	return err
@@ -93,9 +92,7 @@ func (cr *BoltConfigRepository) UpsertReminder(data entity.ReminderConfig) error
 			return err
 		}
 
-		b.Put([]byte("reminder"), buf)
-
-		return err
+		return b.Put([]byte("reminder"), buf)
 	})
 
 	return err

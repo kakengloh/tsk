@@ -4,6 +4,8 @@
 package reminder
 
 import (
+	"context"
+
 	"fmt"
 	"os"
 	"os/exec"
@@ -68,7 +70,7 @@ func getLaunchAgentsDir() (string, error) {
 	return dir, nil
 }
 
-func Start() error {
+func Start(ctx context.Context) error {
 	// Find tsk executable path
 	binPath, err := os.Executable()
 	if err != nil {
@@ -91,18 +93,13 @@ func Start() error {
 	}
 
 	// Create launch agent file
-	f, err := os.OpenFile(path.Join(launchAgentsDir, launchAgentFileName), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
-	if err != nil {
-		return fmt.Errorf("failed to create launch agent: %w", err)
-	}
-	defer f.Close()
-	_, err = f.Write([]byte(payload))
+	err = os.WriteFile(path.Join(launchAgentsDir, launchAgentFileName), []byte(payload), 0644)
 	if err != nil {
 		return fmt.Errorf("failed to create launch agent: %w", err)
 	}
 
 	// Load launch agent
-	err = exec.Command("launchctl", "load", "-w", path.Join(launchAgentsDir, launchAgentFileName)).Run()
+	err = exec.CommandContext(ctx, "launchctl", "load", "-w", path.Join(launchAgentsDir, launchAgentFileName)).Run()
 	if err != nil {
 		return fmt.Errorf("failed to start launch agent: %w", err)
 	}
@@ -110,7 +107,7 @@ func Start() error {
 	return nil
 }
 
-func Stop() error {
+func Stop(ctx context.Context) error {
 	// Find LaunchAgents dir
 	launchAgentsDir, err := getLaunchAgentsDir()
 	if err != nil {
@@ -118,7 +115,7 @@ func Stop() error {
 	}
 
 	// Unload launch agent
-	err = exec.Command("launchctl", "unload", "-w", path.Join(launchAgentsDir, launchAgentFileName)).Run()
+	err = exec.CommandContext(ctx, "launchctl", "unload", "-w", path.Join(launchAgentsDir, launchAgentFileName)).Run()
 	if err != nil {
 		return fmt.Errorf("failed to stop launch agent: %w", err)
 	}

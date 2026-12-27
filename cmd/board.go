@@ -3,10 +3,11 @@ package cmd
 import (
 	"fmt"
 
+	"github.com/spf13/cobra"
+
 	"github.com/kakengloh/tsk/entity"
 	"github.com/kakengloh/tsk/repository"
 	"github.com/kakengloh/tsk/util/printer"
-	"github.com/spf13/cobra"
 )
 
 func NewBoardCommand(tr repository.TaskRepository) *cobra.Command {
@@ -22,13 +23,11 @@ func NewBoardCommand(tr repository.TaskRepository) *cobra.Command {
 				return fmt.Errorf("failed to list tasks: %w", err)
 			}
 
-			pt.PrintTaskBoard(
+			return pt.PrintTaskBoard(
 				tasks.FilterByStatus(entity.TaskStatusTodo),
 				tasks.FilterByStatus(entity.TaskStatusDoing),
 				tasks.FilterByStatus(entity.TaskStatusDone),
 			)
-
-			return nil
 		},
 	}
 

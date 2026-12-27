@@ -9,10 +9,12 @@ import (
 	"time"
 
 	"github.com/fatih/color"
+	"github.com/olekukonko/tablewriter"
+	"github.com/olekukonko/tablewriter/tw"
+	"github.com/xeonx/timeago"
+
 	"github.com/kakengloh/tsk/entity"
 	"github.com/kakengloh/tsk/util"
-	"github.com/olekukonko/tablewriter"
-	"github.com/xeonx/timeago"
 )
 
 type Printer struct {
@@ -32,91 +34,34 @@ func New(out io.Writer) *Printer {
 	}
 }
 
-func (p *Printer) PrintTask(task entity.Task, caption string) {
-	table := tablewriter.NewWriter(p.Stdout)
-	table.SetRowLine(true)
-	table.SetAutoWrapText(false)
-
-	// Generate caption
-	if caption != "" {
-		table.SetCaption(true, caption)
-	}
-
-	// Generate headers
-	table.SetAutoFormatHeaders(false)
-	headers := []string{"ID", "Title", "Status", "Priority", "Created", "Due", "Notes"}
-	headerColors := make([]tablewriter.Colors, len(headers))
-	for i := range headers {
-		headerColors[i] = tablewriter.Colors{tablewriter.Bold}
-	}
-	table.SetHeader(headers)
-	table.SetHeaderColor(headerColors...)
-
-	// Populate data
-	// Status formatting
-	status := ColoredStatus(task.Status)
-
-	// Priority formatting
-	priority := ColoredPriority(task.Priority)
-
-	// Notes formatting
-	notes := ""
-	for i, c := range task.Notes {
-		notes += fmt.Sprintf("%d) %s\n", i+1, c)
-	}
-	notes = strings.TrimSuffix(notes, "\n")
-
-	// Calculate time ago
-	// Show relative time by default
-	created := timeago.English.Format(task.CreatedAt)
-	// If duration is at least a week, show the exact date
-	if time.Since(task.CreatedAt).Hours() >= 168 {
-		created = task.CreatedAt.Format("2006-01-02")
-	}
-
-	// Calculate due
-	due := ""
-	if !task.Due.IsZero() {
-		if time.Now().Before(task.Due) {
-			// Before due
-			if time.Until(task.Due).Hours() > 24 {
-				due = task.Due.Format("2006-01-02 15:04")
-			} else {
-				due = timeago.English.Format(task.Due)
-			}
-		} else {
-			// Over due
-			due = color.HiRedString(timeago.English.Format(task.Due))
-		}
-	}
-
-	table.Append([]string{strconv.Itoa(task.ID), task.Title, status, priority, created, due, notes})
-
-	fmt.Fprintln(p.Stdout)
-	table.Render()
-	fmt.Fprintln(p.Stdout)
+func (p *Printer) newTable(columns ...tw.Align) *tablewriter.Table {
+	return tablewriter.NewTable(p.Stdout,
+		tablewriter.WithHeaderAutoFormat(tw.Off),
+		tablewriter.WithHeaderAlignment(tw.AlignCenter),
+		tablewriter.WithRowAlignmentConfig(tw.CellAlignment{Global: tw.AlignLeft, PerColumn: columns}),
+		tablewriter.WithRowAutoWrap(tw.WrapNone),
+		tablewriter.WithRendition(tw.Rendition{
+			Symbols:  tw.NewSymbols(tw.StyleASCII),
+			Settings: tw.Settings{Separators: tw.Separators{BetweenRows: tw.On}},
+		}),
+	)
 }
 
-func (p *Printer) PrintTaskList(tasks []entity.Task) {
-	table := tablewriter.NewWriter(p.Stdout)
-	table.SetRowLine(true)
-	table.SetAutoWrapText(false)
+func (p *Printer) PrintTask(task entity.Task, caption string) error {
+	return p.printTasks([]entity.Task{task}, caption)
+}
 
-	// Generate caption
-	caption := fmt.Sprintf("%d total", len(tasks))
-	table.SetCaption(true, caption)
+func (p *Printer) PrintTaskList(tasks []entity.Task) error {
+	return p.printTasks(tasks, fmt.Sprintf("%d total", len(tasks)))
+}
 
-	// Generate headers
+func (p *Printer) printTasks(tasks []entity.Task, caption string) error {
+	table := p.newTable(tw.AlignRight)
 	headers := []string{"ID", "Title", "Status", "Priority", "Created", "Due", "Notes"}
-	headerColors := make([]tablewriter.Colors, len(headers))
-	for i := range headers {
-		headerColors[i] = tablewriter.Colors{tablewriter.Bold}
+	for i, h := range headers {
+		headers[i] = "\x1b[1m" + h + "\x1b[0m"
 	}
-	table.SetAutoFormatHeaders(false)
-	table.SetHeader(headers)
-	table.SetHeaderColor(headerColors...)
-
-	// Populate data
+	table.Header(headers)
 	for _, t := range tasks {
 		// Status formatting
 		status := ColoredStatus(t.Status)
@@ -155,12 +100,27 @@ func (p *Printer) PrintTaskList(tasks []entity.Task) {
 			}
 		}
 
-		table.Append([]string{strconv.Itoa(t.ID), t.Title, status, priority, created, due, notes})
+		if err := table.Append([]string{strconv.Itoa(t.ID), t.Title, status, priority, created, due, notes}); err != nil {
+			return err
+		}
 	}
+	return p.render(table, caption)
+}
 
-	fmt.Fprintln(p.Stdout)
-	table.Render()
-	fmt.Fprintln(p.Stdout)
+func (p *Printer) render(table *tablewriter.Table, caption string) error {
+	if _, err := fmt.Fprintln(p.Stdout); err != nil {
+		return err
+	}
+	if err := table.Render(); err != nil {
+		return err
+	}
+	if caption != "" {
+		if _, err := fmt.Fprintln(p.Stdout, caption); err != nil {
+			return err
+		}
+	}
+	_, err := fmt.Fprintln(p.Stdout)
+	return err
 }
 
 func (p *Printer) PrintTaskListJSON(tasks []entity.Task) {
@@ -189,26 +149,16 @@ func (p *Printer) PrintTaskListJSON(tasks []entity.Task) {
 		fmt.Println("JSON marshal error")
 		return
 	}
-	fmt.Fprintln(p.Stdout, string(b))
+	_, _ = fmt.Fprintln(p.Stdout, string(b))
 }
 
-func (p *Printer) PrintTaskBoard(todo, doing, done entity.TaskList) {
-	table := tablewriter.NewWriter(p.Stdout)
-	table.SetAutoWrapText(false)
-
-	// Generate headers
-	table.SetAutoFormatHeaders(false)
-	table.SetHeader([]string{
-		util.CapitalizeString(entity.TaskStatusTodo.String()),
-		util.CapitalizeString(entity.TaskStatusDoing.String()),
-		util.CapitalizeString(entity.TaskStatusDone.String()),
-	})
-	table.SetHeaderColor(
-		tablewriter.Colors{tablewriter.Bold, tablewriter.FgHiBlueColor},
-		tablewriter.Colors{tablewriter.Bold, tablewriter.FgHiYellowColor},
-		tablewriter.Colors{tablewriter.Bold, tablewriter.FgHiGreenColor},
+func (p *Printer) PrintTaskBoard(todo, doing, done entity.TaskList) error {
+	table := p.newTable()
+	table.Header(
+		"\x1b[1;94m"+util.CapitalizeString(entity.TaskStatusTodo.String())+"\x1b[0m",
+		"\x1b[1;93m"+util.CapitalizeString(entity.TaskStatusDoing.String())+"\x1b[0m",
+		"\x1b[1;92m"+util.CapitalizeString(entity.TaskStatusDone.String())+"\x1b[0m",
 	)
-
 	lists := []entity.TaskList{todo, doing, done}
 	row := make([]string, len(lists))
 
@@ -220,22 +170,20 @@ func (p *Printer) PrintTaskBoard(todo, doing, done entity.TaskList) {
 		row[i] = strings.TrimSuffix(content, "\n")
 	}
 
-	table.Append(row)
-
-	fmt.Fprintln(p.Stdout)
-	table.Render()
+	if err := table.Append(row); err != nil {
+		return err
+	}
 
 	// Print summary
 	summary := ""
 	summary += color.HiBlueString(fmt.Sprintf("%d todo / ", len(todo)))
 	summary += color.HiYellowString(fmt.Sprintf("%d doing / ", len(doing)))
 	summary += color.HiGreenString(fmt.Sprintf("%d done", len(done)))
-	fmt.Fprintln(p.Stdout, summary)
-	fmt.Fprintln(p.Stdout)
+	return p.render(table, summary)
 }
 
 func (p *Printer) PrintStatusUpdate(title string, from, to entity.TaskStatus, padding int) {
-	fmt.Fprintf(p.Stdout, "\n%-*s: %s -> %s\n\n", padding, title, ColoredStatus(from), ColoredStatus(to))
+	_, _ = fmt.Fprintf(p.Stdout, "\n%-*s: %s -> %s\n\n", padding, title, ColoredStatus(from), ColoredStatus(to))
 }
 
 func ColoredStatus(status entity.TaskStatus) string {

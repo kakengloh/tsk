@@ -1,23 +1,51 @@
-name: build
+name: CI
 
 on:
+  pull_request:
   push:
     branches:
       - main
-  pull_request:
-    branches:
-      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build:
+  checks:
+    name: lint-build-test
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+
     steps:
-    - uses: actions/checkout@v2
-    - name: Setup Go
-      uses: actions/setup-go@v2
-      with:
-        go-version: 1.18
-    - name: Build
-      run: go build -v ./...
-    - name: Test
-      run: go test -v ./cmd/...
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+
+      - name: Check module files
+        run: go mod tidy -diff
+
+      - name: Lint
+        uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.13.2
+
+      - name: Build
+        run: go build -trimpath -o build/tsk .
+
+      - name: Test
+        run: go test -race ./...
+
+      - name: Smoke test
+        shell: bash
+        run: |
+          export XDG_DATA_HOME="$(mktemp -d)"
+          build/tsk new 'smoke task' >/dev/null
+          build/tsk ls -f json | jq -e 'length == 1 and .[0].title == "smoke task" and .[0].id == 1'

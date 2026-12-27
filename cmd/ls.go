@@ -4,10 +4,11 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/spf13/cobra"
+
 	"github.com/kakengloh/tsk/entity"
 	"github.com/kakengloh/tsk/repository"
 	"github.com/kakengloh/tsk/util/printer"
-	"github.com/spf13/cobra"
 )
 
 func NewLsCommand(tr repository.TaskRepository) *cobra.Command {
@@ -84,7 +85,7 @@ func NewLsCommand(tr repository.TaskRepository) *cobra.Command {
 			case printer.OutputFormatJSON:
 				pt.PrintTaskListJSON(tasks)
 			case printer.OutputFormatTable:
-				pt.PrintTaskList(tasks)
+				return pt.PrintTaskList(tasks)
 			default:
 				return fmt.Errorf("invalid output format: %s, valid values are [table, json]", format)
 			}

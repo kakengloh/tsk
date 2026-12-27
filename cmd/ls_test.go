@@ -4,11 +4,12 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/golang/mock/gomock"
+	"github.com/stretchr/testify/assert"
+	"go.uber.org/mock/gomock"
+
 	"github.com/kakengloh/tsk/cmd"
 	"github.com/kakengloh/tsk/entity"
 	"github.com/kakengloh/tsk/mock"
-	"github.com/stretchr/testify/assert"
 )
 
 func Test_LsCommand(t *testing.T) {

@@ -4,6 +4,8 @@
 package reminder
 
 import (
+	"context"
+
 	"fmt"
 	"os"
 	"os/exec"
@@ -20,7 +22,7 @@ func createVbsPayload(binPath string) string {
 	`, binPath)
 }
 
-func Start() error {
+func Start(ctx context.Context) error {
 	// Find tsk executable
 	binPath, err := os.Executable()
 	if err != nil {
@@ -43,28 +45,23 @@ func Start() error {
 	vbScriptPath := path.Join(dataPath, "TskReminder.vbs")
 
 	// Check if scheduled task exists
-	err = exec.Command("schtasks", "/query", "/tn", "TskReminder").Run()
+	err = exec.CommandContext(ctx, "schtasks", "/query", "/tn", "TskReminder").Run()
 	// Delete scheduled task if exists
 	if err == nil {
-		err = Stop()
+		err = Stop(ctx)
 		if err != nil {
 			return err
 		}
 	}
 
 	// Create VBScript file
-	f, err := os.OpenFile(vbScriptPath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
-	if err != nil {
-		return fmt.Errorf("failed to open VBScript file: %w", err)
-	}
-	defer f.Close()
-	_, err = f.Write([]byte(createVbsPayload(binPath)))
+	err = os.WriteFile(vbScriptPath, []byte(createVbsPayload(binPath)), 0644)
 	if err != nil {
 		return fmt.Errorf("failed to create VBScript: %w", err)
 	}
 
 	// Create scheduled task
-	err = exec.Command("schtasks", "/create", "/sc", "MINUTE", "/mo", "1", "/tn", "TskReminder", "/tr", wscriptPath+" "+vbScriptPath).Run()
+	err = exec.CommandContext(ctx, "schtasks", "/create", "/sc", "MINUTE", "/mo", "1", "/tn", "TskReminder", "/tr", wscriptPath+" "+vbScriptPath).Run()
 	if err != nil {
 		return fmt.Errorf("failed to create scheduled task: %w", err)
 	}
@@ -72,9 +69,9 @@ func Start() error {
 	return nil
 }
 
-func Stop() error {
+func Stop(ctx context.Context) error {
 	// Delete scheduled task
-	err := exec.Command("schtasks", "/delete", "/tn", "TskReminder", "/f").Run()
+	err := exec.CommandContext(ctx, "schtasks", "/delete", "/tn", "TskReminder", "/f").Run()
 	if err != nil {
 		return fmt.Errorf("failed to delete scheduled task: %w", err)
 	}

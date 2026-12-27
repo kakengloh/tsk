@@ -9,8 +9,6 @@ import (
 	"go.etcd.io/bbolt"
 )
 
-var db *bbolt.DB
-
 func GetDataDir() (string, error) {
 	dataroot := os.Getenv("XDG_DATA_HOME")
 
@@ -39,23 +37,7 @@ func NewBolt() (*bbolt.DB, error) {
 
 	path := filepath.Join(datadir, "bolt.db")
 
-	_, err = os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
-	if err != nil {
-		return nil, err
-	}
-
-	conn, err := bbolt.Open(path, 0666, &bbolt.Options{Timeout: time.Second})
-	if err != nil {
-		return nil, err
-	}
-
-	db = conn
-
-	return db, nil
-}
-
-func CloseBolt() {
-	db.Close()
+	return bbolt.Open(path, 0600, &bbolt.Options{Timeout: time.Second})
 }
 
 func RemoveBolt() error {

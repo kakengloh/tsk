@@ -4,10 +4,11 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/spf13/cobra"
+
 	"github.com/kakengloh/tsk/entity"
 	"github.com/kakengloh/tsk/repository"
 	"github.com/kakengloh/tsk/util/printer"
-	"github.com/spf13/cobra"
 )
 
 func NewNewCommand(tr repository.TaskRepository) *cobra.Command {
@@ -73,9 +74,7 @@ func NewNewCommand(tr repository.TaskRepository) *cobra.Command {
 				return fmt.Errorf("failed to create task: %w", err)
 			}
 
-			pt.PrintTask(t, "Task created ✅")
-
-			return nil
+			return pt.PrintTask(t, "Task created ✅")
 		},
 	}
 

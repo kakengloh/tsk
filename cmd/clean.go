@@ -4,8 +4,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/kakengloh/tsk/driver"
 	"github.com/spf13/cobra"
+
+	"github.com/kakengloh/tsk/driver"
 )
 
 func NewCleanCommand() *cobra.Command {
@@ -17,7 +18,9 @@ func NewCleanCommand() *cobra.Command {
 
 			cmd.Println("Are you sure you want to clear all data? This action cannot be undone (y/n)")
 			cmd.Print(">> ")
-			fmt.Scanf("%s", &input)
+			if _, err := fmt.Fscan(cmd.InOrStdin(), &input); err != nil {
+				return fmt.Errorf("read confirmation: %w", err)
+			}
 
 			if strings.ToLower(input) != "y" {
 				return nil
